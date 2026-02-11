@@ -443,6 +443,12 @@
             color: #1a2980;
         }
         
+        .stat-subvalue {
+            font-size: 14px;
+            color: #475569;
+            margin-top: 5px;
+        }
+        
         .table-container {
             background: white;
             border-radius: 16px;
@@ -504,6 +510,12 @@
             background: #e0f2fe;
             color: #075985;
             border: 1px solid #bae6fd;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
         
         .view-detail-btn {
@@ -1439,20 +1451,20 @@
                     <!-- Stats will be loaded here -->
                 </div>
                 
-                <h3 style="margin: 30px 0 20px 0; color: #1a2980;">Transaksi Terbaru</h3>
+                <h3 style="margin: 30px 0 20px 0; color: #1a2980;">Transaksi Belum Realisasi (Belum ada SP2D)</h3>
                 <div class="table-container">
                     <div id="recentTransactions">
                         <!-- Recent transactions will be loaded here -->
                     </div>
                     <button class="card-btn" onclick="showTab('data')" style="margin-top: 20px;">
-                        <i class="bi bi-eye"></i> Lihat Semua Data
+                        <i class="bi bi-eye"></i> Lihat Semua Data Realisasi
                     </button>
                 </div>
             </div>
             
             <!-- Data Tab -->
             <div id="dataTab" class="tab-content">
-                <h2 style="margin-bottom: 20px; color: #1a2980;">Data Transaksi</h2>
+                <h2 style="margin-bottom: 20px; color: #1a2980;">Data Transaksi Realisasi (Sudah ada SP2D)</h2>
                 
                 <div class="export-buttons">
                     <button class="export-btn export-excel" onclick="exportDataToExcel()">
@@ -1487,7 +1499,7 @@
             
             <!-- Rekap Tab -->
             <div id="rekapTab" class="tab-content">
-                <h2 style="margin-bottom: 20px; color: #1a2980;">Rekap Data</h2>
+                <h2 style="margin-bottom: 20px; color: #1a2980;">Rekap Data Realisasi</h2>
                 
                 <div class="export-buttons">
                     <button class="export-btn export-excel" onclick="exportRekapToExcel()">
@@ -1522,7 +1534,7 @@
             
             <!-- Grafik Tab -->
             <div id="grafikTab" class="tab-content">
-                <h2 style="margin-bottom: 20px; color: #1a2980;">Visualisasi Data</h2>
+                <h2 style="margin-bottom: 20px; color: #1a2980;">Visualisasi Data Realisasi</h2>
                 
                 <div class="chart-grid">
                     <div class="chart-container">
@@ -1625,6 +1637,8 @@
         // Global variables
         let currentUser = null;
         let allTransactions = [];
+        let allTransactionsNoSP2D = []; // Data tanpa SP2D (belum realisasi)
+        let allTransactionsWithSP2D = []; // Data dengan SP2D (sudah realisasi)
         let filteredTransactions = [];
         let currentPage = 1;
         const itemsPerPage = 10;
@@ -1924,8 +1938,28 @@
             // Simpan data global
             allTransactions = transactions;
             
+            // Reset arrays untuk pemisahan data
+            allTransactionsNoSP2D = [];
+            allTransactionsWithSP2D = [];
+            
+            // Pisahkan data berdasarkan ada tidaknya SP2D
+            allTransactions.forEach(t => {
+                // Cek apakah memiliki nomor SP2D
+                if (t['NOMOR SP2D'] && t['NOMOR SP2D'].trim() !== '' && t['NOMOR SP2D'].trim() !== '-' && t['NOMOR SP2D'].trim() !== '0') {
+                    allTransactionsWithSP2D.push(t);
+                } else {
+                    allTransactionsNoSP2D.push(t);
+                }
+            });
+            
             // Sort by timestamp descending (terbaru dulu)
-            allTransactions.sort((a, b) => {
+            allTransactionsNoSP2D.sort((a, b) => {
+                const dateA = parseSimpleDate(a.Timestamp || '');
+                const dateB = parseSimpleDate(b.Timestamp || '');
+                return dateB - dateA;
+            });
+            
+            allTransactionsWithSP2D.sort((a, b) => {
                 const dateA = parseSimpleDate(a.Timestamp || '');
                 const dateB = parseSimpleDate(b.Timestamp || '');
                 return dateB - dateA;
@@ -1933,12 +1967,15 @@
             
             // Apply user filter jika bukan admin
             if (currentUser && currentUser.hakAkses !== 'semua') {
-                allTransactions = allTransactions.filter(t => 
+                allTransactionsNoSP2D = allTransactionsNoSP2D.filter(t => 
+                    t.SKPD && t.SKPD.toLowerCase().includes(currentUser.skpd.toLowerCase())
+                );
+                allTransactionsWithSP2D = allTransactionsWithSP2D.filter(t => 
                     t.SKPD && t.SKPD.toLowerCase().includes(currentUser.skpd.toLowerCase())
                 );
             }
             
-            filteredTransactions = [...allTransactions];
+            filteredTransactions = [...allTransactionsWithSP2D];
             
             // Update semua tampilan
             displayRecentTransactions();
@@ -2018,9 +2055,9 @@
                     "DANA DESA - DANA DESA": "0",
                     "SiLPA 2025 - SiLPA 2025": "0",
                     JUMLAH: "502912447",
-                    "NOMOR SP2D": "76.02/04.0/000310/LS/1.03.0.00.0.00.01.0000/PPR2/12/2025",
+                    "NOMOR SP2D": "",
                     "NAMA OPERATOR": "EDHA",
-                    KETERANGAN: "TELAH CAIR TANGGAL 31 DESEMBER 2025",
+                    KETERANGAN: "MENUNGGU PENCETAKAN SP2D",
                     JUMLAH_NUM: 502912447
                 },
                 {
@@ -2080,7 +2117,7 @@
                     JUMLAH: "125000000",
                     "NOMOR SP2D": "76.02/04.0/000312/LS/1.01.0.00.0.00.01.0000/DIKNAS/12/2025",
                     "NAMA OPERATOR": "SITI",
-                    KETERANGAN: "MENUNGGU VERIFIKASI",
+                    KETERANGAN: "TELAH CAIR",
                     JUMLAH_NUM: 125000000
                 }
             ];
@@ -2102,6 +2139,7 @@
                 const skpd = skpds[i % skpds.length];
                 const amount = 25000000 + (i * 5000000);
                 const day = 20 - Math.floor(i / 3);
+                const hasSP2D = i % 2 === 0; // 50% punya SP2D
                 
                 sampleTransactions.push({
                     Timestamp: `${day}/01/2026 ${10 + (i%8)}:${(i*3)%60}:00`,
@@ -2115,9 +2153,9 @@
                     "DANA ALOKASI KHUSUS - DAK FISIK": (i % 4 === 0 ? amount * 0.5 : 0).toString(),
                     "PENDAPATAN ASLI DAERAH - PAD": (i % 5 === 0 ? amount * 0.2 : 0).toString(),
                     JUMLAH: amount.toString(),
-                    "NOMOR SP2D": `76.02/04.0/000${400 + i}/${jenis}/1.0${(i%10)+1}.0.00.0.00.01.0000/${skpd.substring(0,6).toUpperCase()}/12/2025`,
+                    "NOMOR SP2D": hasSP2D ? `76.02/04.0/000${400 + i}/${jenis}/1.0${(i%10)+1}.0.00.0.00.01.0000/${skpd.substring(0,6).toUpperCase()}/12/2025` : "",
                     "NAMA OPERATOR": ["BUDI", "SITI", "AGUS", "DWI", "RINA", "ANDI", "FERDI", "MIRA", "JOKO", "EDHA"][i % 10],
-                    KETERANGAN: i % 3 === 0 ? "SUDAH CAIR" : i % 3 === 1 ? "MENUNGGU VERIFIKASI" : "PROSES PENCATATAN",
+                    KETERANGAN: hasSP2D ? "SUDAH CAIR" : "MENUNGGU VERIFIKASI",
                     JUMLAH_NUM: amount
                 });
             }
@@ -2134,13 +2172,13 @@
             }).format(amount);
         }
 
-        // Display recent transactions
+        // Display recent transactions (yang belum ada SP2D)
         function displayRecentTransactions() {
-            const recent = allTransactions.slice(0, 10);
+            const recent = allTransactionsNoSP2D.slice(0, 10);
             
             if (recent.length === 0) {
                 document.getElementById('recentTransactions').innerHTML = 
-                    '<div class="loading"><p>Tidak ada data transaksi</p></div>';
+                    '<div class="loading"><p>Tidak ada data transaksi yang belum realisasi</p></div>';
                 return;
             }
             
@@ -2148,9 +2186,8 @@
             html += '<thead><tr><th>No</th><th>SKPD</th><th>No SPM</th><th>Jumlah</th><th>Tanggal SPM</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
             
             recent.forEach((transaction, index) => {
-                const status = transaction.KETERANGAN || 'Tidak ada keterangan';
-                const statusClass = status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI') ? 'badge-success' : 
-                                  status.includes('MENUNGGU') || status.includes('PROSES') ? 'badge-warning' : 'badge-info';
+                const status = transaction.KETERANGAN || 'Belum ada SP2D';
+                const statusClass = 'badge-warning';
                 
                 html += `
                     <tr>
@@ -2160,7 +2197,7 @@
                         <td>${formatCurrency(transaction.JUMLAH_NUM)}</td>
                         <td>${transaction['TANGGAL SPM'] || '-'}</td>
                         <td><span class="badge ${statusClass}">${status.substring(0, 20)}${status.length > 20 ? '...' : ''}</span></td>
-                        <td><button class="view-detail-btn" onclick="showDetail(${index})">Detail</button></td>
+                        <td><button class="view-detail-btn" onclick="showDetail(${allTransactions.indexOf(transaction)})">Detail</button></td>
                     </tr>
                 `;
             });
@@ -2169,7 +2206,7 @@
             document.getElementById('recentTransactions').innerHTML = html;
         }
 
-        // Display all transactions with pagination
+        // Display all transactions with pagination (hanya yang sudah ada SP2D)
         function displayAllTransactions() {
             const startIndex = (currentPage - 1) * itemsPerPage;
             const endIndex = startIndex + itemsPerPage;
@@ -2177,7 +2214,7 @@
             
             if (pageTransactions.length === 0) {
                 document.getElementById('allTransactions').innerHTML = 
-                    '<div class="loading"><p>Tidak ada data yang sesuai dengan filter</p></div>';
+                    '<div class="loading"><p>Tidak ada data realisasi yang sesuai dengan filter</p></div>';
                 document.getElementById('pagination').innerHTML = '';
                 return;
             }
@@ -2186,8 +2223,8 @@
             html += '<thead><tr><th>No</th><th>Timestamp</th><th>SKPD</th><th>No SPM</th><th>Jumlah</th><th>No SP2D</th><th>Operator</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
             
             pageTransactions.forEach((transaction, index) => {
-                const globalIndex = allTransactions.findIndex(t => t === transaction);
-                const status = transaction.KETERANGAN || 'Tidak ada keterangan';
+                const globalIndex = allTransactions.indexOf(transaction);
+                const status = transaction.KETERANGAN || 'Sudah Realisasi';
                 const statusClass = status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI') ? 'badge-success' : 
                                   status.includes('MENUNGGU') || status.includes('PROSES') ? 'badge-warning' : 'badge-info';
                 
@@ -2246,7 +2283,7 @@
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const skpdFilter = document.getElementById('skpdFilter').value;
             
-            filteredTransactions = allTransactions.filter(transaction => {
+            filteredTransactions = allTransactionsWithSP2D.filter(transaction => {
                 const matchesSearch = !searchTerm || 
                     (transaction.SKPD && transaction.SKPD.toLowerCase().includes(searchTerm)) ||
                     (transaction['NOMOR SPM'] && transaction['NOMOR SPM'].toLowerCase().includes(searchTerm)) ||
@@ -2266,15 +2303,15 @@
         function resetFilters() {
             document.getElementById('searchInput').value = '';
             document.getElementById('skpdFilter').value = '';
-            filteredTransactions = [...allTransactions];
+            filteredTransactions = [...allTransactionsWithSP2D];
             currentPage = 1;
             displayAllTransactions();
         }
 
-        // Populate SKPD filter dropdown
+        // Populate SKPD filter dropdown (hanya dari data dengan SP2D)
         function populateSKPDFilter() {
             const skpdFilter = document.getElementById('skpdFilter');
-            const skpds = [...new Set(allTransactions.map(t => t.SKPD).filter(s => s))].sort();
+            const skpds = [...new Set(allTransactionsWithSP2D.map(t => t.SKPD).filter(s => s))].sort();
             
             // Clear existing options except the first one
             while (skpdFilter.options.length > 1) {
@@ -2336,7 +2373,7 @@
                             </div>
                             <div class="detail-group">
                                 <div class="detail-label">No SP2D</div>
-                                <div class="detail-value">${transaction['NOMOR SP2D'] || '-'}</div>
+                                <div class="detail-value ${transaction['NOMOR SP2D'] && transaction['NOMOR SP2D'].trim() !== '' ? 'status-success' : 'status-warning'}">${transaction['NOMOR SP2D'] || 'BELUM ADA'}</div>
                             </div>
                             <div class="detail-group">
                                 <div class="detail-label">Operator</div>
@@ -2360,16 +2397,20 @@
             `;
             
             const status = transaction.KETERANGAN || 'Tidak ada keterangan';
+            const hasSP2D = transaction['NOMOR SP2D'] && transaction['NOMOR SP2D'].trim() !== '' && transaction['NOMOR SP2D'].trim() !== '-' && transaction['NOMOR SP2D'].trim() !== '0';
+            
             let statusClass = 'detail-value';
-            if (status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI')) {
-                statusClass += ' status-success';
-            } else if (status.includes('MENUNGGU') || status.includes('PROSES')) {
-                statusClass += ' status-warning';
+            if (hasSP2D) {
+                if (status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI')) {
+                    statusClass += ' status-success';
+                } else {
+                    statusClass += ' status-info';
+                }
             } else {
-                statusClass += ' status-info';
+                statusClass += ' status-warning';
             }
             
-            html += `<div class="${statusClass}">${status}</div>`;
+            html += `<div class="${statusClass}">${status} ${hasSP2D ? '(Sudah Realisasi)' : '(Belum Realisasi)'}</div>`;
             html += `</div></div></div>`;
             
             // Sumber Dana Section
@@ -2446,24 +2487,27 @@
             
             html += `
                 <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <div class="stat-title">Jumlah SPM (Belum Realisasi)</div>
+                    <div class="stat-value">${stats.totalSPM}</div>
+                    <div class="stat-subvalue">Nilai: ${formatCurrency(stats.totalNilaiSPM)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-title">Jumlah SP2D (Sudah Realisasi)</div>
+                    <div class="stat-value">${stats.totalSP2D}</div>
+                    <div class="stat-subvalue">Nilai: ${formatCurrency(stats.totalNilaiSP2D)}</div>
+                </div>
+                <div class="stat-card">
                     <div class="stat-icon">📊</div>
                     <div class="stat-title">Total Transaksi</div>
                     <div class="stat-value">${stats.totalTransactions}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">💰</div>
-                    <div class="stat-title">Total Nilai</div>
-                    <div class="stat-value">${formatCurrency(stats.totalValue)}</div>
+                    <div class="stat-subvalue">Nilai: ${formatCurrency(stats.totalNilai)}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon">👥</div>
                     <div class="stat-title">Jumlah SKPD</div>
                     <div class="stat-value">${stats.totalSKPD}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">⭐</div>
-                    <div class="stat-title">SKPD Teraktif</div>
-                    <div class="stat-value" style="font-size: 16px;">${stats.mostActiveSKPD}</div>
                 </div>
             `;
             
@@ -2472,48 +2516,46 @@
 
         // Calculate statistics
         function calculateStatistics() {
-            const skpds = [...new Set(allTransactions.map(t => t.SKPD).filter(s => s))];
+            const totalSPM = allTransactionsNoSP2D.length;
+            const totalSP2D = allTransactionsWithSP2D.length;
+            const totalNilaiSPM = allTransactionsNoSP2D.reduce((sum, t) => sum + t.JUMLAH_NUM, 0);
+            const totalNilaiSP2D = allTransactionsWithSP2D.reduce((sum, t) => sum + t.JUMLAH_NUM, 0);
             
-            // Find SKPD with most transactions
+            // Gabungkan semua SKPD dari kedua jenis transaksi
+            const allSKPD = new Set();
+            allTransactionsNoSP2D.forEach(t => { if (t.SKPD) allSKPD.add(t.SKPD); });
+            allTransactionsWithSP2D.forEach(t => { if (t.SKPD) allSKPD.add(t.SKPD); });
+            
+            // Hitung SKPD paling aktif berdasarkan jumlah transaksi (baik SPM dan SP2D)
             let skpdCounts = {};
-            let skpdValues = {};
-            
-            allTransactions.forEach(t => {
-                if (t.SKPD) {
-                    skpdCounts[t.SKPD] = (skpdCounts[t.SKPD] || 0) + 1;
-                    skpdValues[t.SKPD] = (skpdValues[t.SKPD] || 0) + t.JUMLAH_NUM;
-                }
-            });
-            
             let mostActiveSKPD = '-';
             let maxCount = 0;
-            let highestValueSKPD = '-';
-            let maxValue = 0;
-            
-            for (const [skpd, count] of Object.entries(skpdCounts)) {
-                if (count > maxCount) {
-                    maxCount = count;
-                    mostActiveSKPD = skpd;
+
+            [...allTransactionsNoSP2D, ...allTransactionsWithSP2D].forEach(t => {
+                if (t.SKPD) {
+                    skpdCounts[t.SKPD] = (skpdCounts[t.SKPD] || 0) + 1;
+                    if (skpdCounts[t.SKPD] > maxCount) {
+                        maxCount = skpdCounts[t.SKPD];
+                        mostActiveSKPD = t.SKPD;
+                    }
                 }
-                
-                if (skpdValues[skpd] > maxValue) {
-                    maxValue = skpdValues[skpd];
-                    highestValueSKPD = skpd;
-                }
-            }
-            
+            });
+
             const stats = {
-                totalTransactions: allTransactions.length,
-                totalValue: allTransactions.reduce((sum, t) => sum + t.JUMLAH_NUM, 0),
-                totalSKPD: skpds.length,
-                mostActiveSKPD: mostActiveSKPD.substring(0, 20) + (mostActiveSKPD.length > 20 ? '...' : ''),
-                highestValueSKPD: highestValueSKPD.substring(0, 20) + (highestValueSKPD.length > 20 ? '...' : '')
+                totalSPM,
+                totalSP2D,
+                totalNilaiSPM,
+                totalNilaiSP2D,
+                totalTransactions: totalSPM + totalSP2D,
+                totalNilai: totalNilaiSPM + totalNilaiSP2D,
+                totalSKPD: allSKPD.size,
+                mostActiveSKPD: mostActiveSKPD.substring(0, 20) + (mostActiveSKPD.length > 20 ? '...' : '')
             };
             
             return stats;
         }
 
-        // Display rekap data
+        // Display rekap data (hanya yang sudah realisasi)
         function displayRekap() {
             const rekap = calculateRekap();
             
@@ -2536,7 +2578,7 @@
             document.getElementById('rekapTable').innerHTML = rekapHtml;
         }
 
-        // Display rekap sumber dana per SKPD dengan format tabel yang rapi
+        // Display rekap sumber dana per SKPD dengan format tabel yang rapi (hanya realisasi)
         function displayRekapSumberDanaPerSKPD() {
             const rekap = calculateRekapSumberDanaPerSKPD();
             
@@ -2629,7 +2671,7 @@
             document.getElementById('sumberDanaPerSKPD').innerHTML = html;
         }
 
-        // Display rekap sumber dana pemda (hanya untuk perbend dan super admin)
+        // Display rekap sumber dana pemda (hanya untuk perbend dan super admin) - hanya realisasi
         function displayRekapSumberDanaPemda() {
             const rekap = calculateRekapSumberDanaPemda();
             
@@ -2663,15 +2705,15 @@
             document.getElementById('rekapSumberDanaContainer').innerHTML = html;
         }
 
-        // Calculate rekap data
+        // Calculate rekap data (hanya yang sudah realisasi)
         function calculateRekap() {
             const rekap = {
                 perSKPD: []
             };
             
-            // Group by SKPD
+            // Group by SKPD (hanya data dengan SP2D)
             const skpdGroups = {};
-            allTransactions.forEach(transaction => {
+            allTransactionsWithSP2D.forEach(transaction => {
                 const skpd = transaction.SKPD || 'Unknown';
                 if (!skpdGroups[skpd]) {
                     skpdGroups[skpd] = {
@@ -2696,13 +2738,13 @@
             return rekap;
         }
 
-        // Calculate rekap sumber dana per SKPD
+        // Calculate rekap sumber dana per SKPD (hanya realisasi)
         function calculateRekapSumberDanaPerSKPD() {
             const result = [];
             
-            // Group transactions by SKPD
+            // Group transactions by SKPD (hanya data dengan SP2D)
             const skpdGroups = {};
-            allTransactions.forEach(transaction => {
+            allTransactionsWithSP2D.forEach(transaction => {
                 const skpd = transaction.SKPD || 'Unknown';
                 if (!skpdGroups[skpd]) {
                     skpdGroups[skpd] = [];
@@ -2782,7 +2824,7 @@
             return result;
         }
 
-        // Calculate rekap sumber dana pemda
+        // Calculate rekap sumber dana pemda (hanya realisasi)
         function calculateRekapSumberDanaPemda() {
             const result = [];
             
@@ -2817,8 +2859,8 @@
                 };
             });
             
-            // Calculate totals
-            allTransactions.forEach(transaction => {
+            // Calculate totals (hanya data dengan SP2D)
+            allTransactionsWithSP2D.forEach(transaction => {
                 sumberDanaFields.forEach(item => {
                     const value = transaction[item.field + '_NUM'] || 0;
                     if (value > 0) {
@@ -2841,7 +2883,7 @@
             return result;
         }
 
-        // Display charts
+        // Display charts (hanya data realisasi)
         function displayCharts() {
             const rekap = calculateRekap();
             
@@ -3000,7 +3042,7 @@
             }
         }
 
-        // Calculate total by source
+        // Calculate total by source (hanya realisasi)
         function calculateTotalBySource() {
             const sources = [
                 { field: 'DANA ALOKASI UMUM (DAU) - DAU BEBAS', name: 'DAU Bebas' },
@@ -3014,15 +3056,15 @@
             
             return sources.map(source => ({
                 source: source.name,
-                total: allTransactions.reduce((sum, t) => sum + (t[source.field + '_NUM'] || 0), 0)
+                total: allTransactionsWithSP2D.reduce((sum, t) => sum + (t[source.field + '_NUM'] || 0), 0)
             })).filter(item => item.total > 0);
         }
 
-        // Calculate monthly trend
+        // Calculate monthly trend (hanya realisasi)
         function calculateMonthlyTrend() {
             const monthlyData = {};
             
-            allTransactions.forEach(transaction => {
+            allTransactionsWithSP2D.forEach(transaction => {
                 const date = parseSimpleDate(transaction.Timestamp);
                 if (isNaN(date.getTime())) return;
                 
@@ -3056,10 +3098,10 @@
             return months[monthName] || 0;
         }
 
-        // Export data to Excel
+        // Export data to Excel (hanya realisasi)
         function exportDataToExcel() {
             if (filteredTransactions.length === 0) {
-                alert('Tidak ada data untuk diexport');
+                alert('Tidak ada data realisasi untuk diexport');
                 return;
             }
             
@@ -3085,18 +3127,18 @@
             
             // Create workbook
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Data Transaksi');
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Transaksi Realisasi');
             
             // Generate file name
-            const fileName = `Data_Transaksi_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            const fileName = `Data_Transaksi_Realisasi_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
             
             // Export to file
             XLSX.writeFile(wb, fileName);
         }
 
-        // Export rekap to Excel
+        // Export rekap to Excel (hanya realisasi)
         function exportRekapToExcel() {
-            // Prepare rekap data
+            // Prepare rekap data (hanya realisasi)
             const rekapSKPD = calculateRekap();
             const rekapSumberDana = calculateRekapSumberDanaPerSKPD();
             const rekapSumberDanaPemda = currentUser && (currentUser.skpd === 'super admin' || currentUser.skpd === 'bidang perbendaharaan') 
@@ -3108,7 +3150,7 @@
             
             // Sheet 1: Rekap per SKPD
             const ws1Data = [
-                ['REKAP PENCARIAN PER SKPD'],
+                ['REKAP PENCARIAN PER SKPD (HANYA REALISASI)'],
                 ['No', 'SKPD', 'Jumlah Transaksi', 'Total Nilai', 'Rata-rata per Transaksi']
             ];
             
@@ -3126,7 +3168,7 @@
             
             // Sheet 2: Realisasi Sumber Dana per SKPD
             const ws2Data = [
-                ['REALISASI SUMBER DANA PER SKPD']
+                ['REALISASI SUMBER DANA PER SKPD (HANYA REALISASI)']
             ];
             
             rekapSumberDana.forEach(skpdData => {
@@ -3148,7 +3190,7 @@
             // Sheet 3: Rekap Sumber Dana Pemda (jika ada)
             if (rekapSumberDanaPemda.length > 0) {
                 const ws3Data = [
-                    ['REKAP REALISASI PER SUMBER DANA PEMDA'],
+                    ['REKAP REALISASI PER SUMBER DANA PEMDA (HANYA REALISASI)'],
                     ['Sumber Dana', 'Jumlah Transaksi', 'Total Realisasi', 'Persentase']
                 ];
                 
@@ -3173,7 +3215,7 @@
             XLSX.utils.book_append_sheet(wb, ws2, 'Realisasi per SKPD');
             
             // Generate file name
-            const fileName = `Rekap_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            const fileName = `Rekap_Realisasi_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
             
             // Export to file
             XLSX.writeFile(wb, fileName);
