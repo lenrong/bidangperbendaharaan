@@ -1478,6 +1478,12 @@
                         <select id="skpdFilter" class="filter-input">
                             <option value="">Semua SKPD</option>
                         </select>
+                        <!-- Tambahan dropdown filter status SP2D -->
+                        <select id="statusFilter" class="filter-input">
+                            <option value="all">Semua Data</option>
+                            <option value="noSP2D">Belum ada SP2D</option>
+                            <option value="withSP2D">Sudah ada SP2D</option>
+                        </select>
                         <button class="filter-btn" onclick="applyFilters()">
                             <i class="bi bi-funnel"></i> Filter
                         </button>
@@ -1975,7 +1981,8 @@
                 );
             }
             
-            filteredTransactions = [...allTransactionsWithSP2D];
+            // Inisialisasi filteredTransactions dengan semua data (default)
+            filteredTransactions = [...allTransactions];
             
             // Update semua tampilan
             displayRecentTransactions();
@@ -2206,7 +2213,7 @@
             document.getElementById('recentTransactions').innerHTML = html;
         }
 
-        // Display all transactions with pagination (hanya yang sudah ada SP2D)
+        // Display all transactions with pagination (berdasarkan filteredTransactions)
         function displayAllTransactions() {
             const startIndex = (currentPage - 1) * itemsPerPage;
             const endIndex = startIndex + itemsPerPage;
@@ -2214,7 +2221,7 @@
             
             if (pageTransactions.length === 0) {
                 document.getElementById('allTransactions').innerHTML = 
-                    '<div class="loading"><p>Tidak ada data realisasi yang sesuai dengan filter</p></div>';
+                    '<div class="loading"><p>Tidak ada data transaksi yang sesuai dengan filter</p></div>';
                 document.getElementById('pagination').innerHTML = '';
                 return;
             }
@@ -2224,9 +2231,10 @@
             
             pageTransactions.forEach((transaction, index) => {
                 const globalIndex = allTransactions.indexOf(transaction);
-                const status = transaction.KETERANGAN || 'Sudah Realisasi';
-                const statusClass = status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI') ? 'badge-success' : 
-                                  status.includes('MENUNGGU') || status.includes('PROSES') ? 'badge-warning' : 'badge-info';
+                const status = transaction.KETERANGAN || (transaction['NOMOR SP2D'] ? 'Sudah Realisasi' : 'Belum Realisasi');
+                const statusClass = transaction['NOMOR SP2D'] ? 
+                    (status.includes('CAIR') || status.includes('SUDAH') || status.includes('DIVALIDASI') || status.includes('DICEK') || status.includes('DISETUJUI') || status.includes('TEREALISASI') ? 'badge-success' : 'badge-info') 
+                    : 'badge-warning';
                 
                 html += `
                     <tr>
@@ -2282,8 +2290,19 @@
         function applyFilters() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const skpdFilter = document.getElementById('skpdFilter').value;
-            
-            filteredTransactions = allTransactionsWithSP2D.filter(transaction => {
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            // Tentukan dataset awal berdasarkan status
+            let sourceData;
+            if (statusFilter === 'noSP2D') {
+                sourceData = allTransactionsNoSP2D;
+            } else if (statusFilter === 'withSP2D') {
+                sourceData = allTransactionsWithSP2D;
+            } else {
+                sourceData = allTransactions; // semua data
+            }
+
+            filteredTransactions = sourceData.filter(transaction => {
                 const matchesSearch = !searchTerm || 
                     (transaction.SKPD && transaction.SKPD.toLowerCase().includes(searchTerm)) ||
                     (transaction['NOMOR SPM'] && transaction['NOMOR SPM'].toLowerCase().includes(searchTerm)) ||
@@ -2303,15 +2322,14 @@
         function resetFilters() {
             document.getElementById('searchInput').value = '';
             document.getElementById('skpdFilter').value = '';
-            filteredTransactions = [...allTransactionsWithSP2D];
-            currentPage = 1;
-            displayAllTransactions();
+            document.getElementById('statusFilter').value = 'all'; // default all
+            applyFilters(); // memanggil applyFilters dengan nilai default
         }
 
-        // Populate SKPD filter dropdown (hanya dari data dengan SP2D)
+        // Populate SKPD filter dropdown (dari semua transaksi)
         function populateSKPDFilter() {
             const skpdFilter = document.getElementById('skpdFilter');
-            const skpds = [...new Set(allTransactionsWithSP2D.map(t => t.SKPD).filter(s => s))].sort();
+            const skpds = [...new Set(allTransactions.map(t => t.SKPD).filter(s => s))].sort();
             
             // Clear existing options except the first one
             while (skpdFilter.options.length > 1) {
@@ -3098,10 +3116,10 @@
             return months[monthName] || 0;
         }
 
-        // Export data to Excel (hanya realisasi)
+        // Export data to Excel (berdasarkan filteredTransactions)
         function exportDataToExcel() {
             if (filteredTransactions.length === 0) {
-                alert('Tidak ada data realisasi untuk diexport');
+                alert('Tidak ada data untuk diexport');
                 return;
             }
             
@@ -3127,10 +3145,10 @@
             
             // Create workbook
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Data Transaksi Realisasi');
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Transaksi');
             
             // Generate file name
-            const fileName = `Data_Transaksi_Realisasi_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            const fileName = `Data_Transaksi_CERMAT_${new Date().toISOString().slice(0, 10)}.xlsx`;
             
             // Export to file
             XLSX.writeFile(wb, fileName);
