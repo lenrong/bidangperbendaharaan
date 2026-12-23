@@ -293,7 +293,7 @@ function printAccount(row,kind){
  else if(kind==='SPM') html+=`<tr class="pgroup"><td colspan="3">NOMOR SPD: ${esc(spd)}</td></tr>`;
  const group=(num,code,name)=>`<tr class="pgroup">${kind==='SPM'?'':`<td class="pc">${num}</td>`}<td colspan="3">${esc(code)} - ${esc(name)}</td></tr>`;
  html+=group(kind==='SP2D'?1:2,sk.kode,sk.nama)+group(kind==='SP2D'?2:3,sk.kode2,sk.nama2);
- for(const r of rows){n++;html+=`<tr>${kind==='SPM'?'':`<td class="pc">${n+(kind==='SP2D'?2:3)}</td>`}<td>${esc(r.kode)}</td><td>${esc(r.uraian.split(' Sumber Dana:')[0])}<br><span>Sumber Dana: ${esc(TETAP.sumberDana)}</span></td><td class="pn">${rp(r.jumlah)}</td></tr>`;}
+ for(const r of rows){n++;html+=`<tr>${kind==='SPM'?'':`<td class="pc">${n+(kind==='SP2D'?2:3)}</td>`}<td>${esc(r.kode)}</td><td>${esc(r.uraian.split(' Sumber Dana:')[0])}${kind==="SPM"?"":`<br><span>Sumber Dana: ${esc(TETAP.sumberDana)}</span>`}</td><td class="pn">${rp(r.jumlah)}</td></tr>`;}
  return html;
 }
 function accountTable(row,kind){return `<table class="p-table p-account ${kind==='SPM'?'p-nonum':''}"><thead><tr>${kind==='SPM'?'':'<th>No</th>'}<th>Kode Rekening</th><th>Uraian</th><th>Jumlah</th></tr></thead><tbody>${printAccount(row,kind)}<tr class="pgroup"><td colspan="${kind==='SPM'?2:3}" class="pn">Jumlah</td><td class="pn">${rp(row.kotor)}</td></tr></tbody></table>`;}
@@ -428,4 +428,4 @@ function toggleCodeVisibility(force){
 document.addEventListener('input',saveActiveDraft);
 document.addEventListener('change',saveActiveDraft);
 
-</script><footer class="app-footer">Gaji Daerah 2027 · by lenrong</footer></body> </html>-
+</script><footer class="app-footer">Gaji Daerah 2027 · by lenrong</footer></body> </html>
