@@ -343,7 +343,7 @@ function csvData(text){
 
 const DATA=[]; const SKPD=[];
 /* ===== kode akses ===== */ const PERBEND_CODE = 'perbend2026'; const ADMIN_CODE = 'lenrongji'; const ACCESS = { 'setda2026':'4.01.0.00.0.00.01.0000', 'dprd2026':'4.02.0.00.0.00.01.0000', 'bpkad2026':'5.02.0.00.0.00.02.0000', 'bappelitbangda2026':'5.01.5.05.0.00.01.0000', 'inspektorat2026':'6.01.0.00.0.00.01.0000', 'bkpp2026':'5.03.5.04.0.00.01.0000', 'bpbd2026':'1.05.0.00.0.00.02.0000', 'distan2026':'3.27.0.00.0.00.02.0000', 'disbun2026':'3.27.0.00.0.00.01.0000', 'pupr2026':'1.03.0.00.0.00.01.0000', 'dinkes2026':'1.02.0.00.0.00.01.0000', 'dpmd2026':'2.13.0.00.0.00.01.0000', 'diskop2026':'2.17.3.31.0.00.01.0000', 'dkp2026':'3.25.0.00.0.00.01.0000', 'disnaker2026':'3.32.2.07.0.00.01.0000', 'disparbud2026':'3.26.2.22.0.00.01.0000', 'dishub2026':'2.15.0.00.0.00.01.0000', 'diknas2026':'1.01.2.19.0.00.01.0000', 'dpmptsp2026':'2.18.0.00.0.00.01.0000', 'dpp2026':'2.09.0.00.0.00.01.0000', 'bakesbangpol2026':'8.01.0.00.0.00.01.0000', 'dlhk2026':'2.11.0.00.0.00.01.0000', 'dppkb2026':'2.14.0.00.0.00.01.0000', 'satpol2026':'1.05.0.00.0.00.01.0000', 'perpus2026':'2.23.2.24.0.00.01.0000', 'disdukcapil2026':'2.12.0.00.0.00.01.0000', 'kecmamuju2026':'7.01.0.00.0.00.01.0000', 'kectapalang2026':'7.01.0.00.0.00.03.0000', 'keckalukku2026':'7.01.0.00.0.00.05.0000', 'kecalumpang2026':'7.01.0.00.0.00.10.0000', 'kecpapalang2026':'7.01.0.00.0.00.06.0000', 'kectommo2026':'7.01.0.00.0.00.08.0000', 'kecsampaga2026':'7.01.0.00.0.00.07.0000', 'kecbonehau2026':'7.01.0.00.0.00.09.0000', 'kecsimboro2026':'7.01.0.00.0.00.02.0000', 'kectapbar2026':'7.01.0.00.0.00.04.0000', 'kecbala2026':'7.01.0.00.0.00.11.0000', 'bapenda2026':'5.02.0.00.0.00.01.0000', 'dp3a2026':'2.08.0.00.0.00.01.0000', 'dinsos2026':'1.06.0.00.0.00.01.0000', 'dprkp2026':'1.04.2.10.0.00.01.0000', 'disdag2026':'3.30.0.00.0.00.01.0000', 'diskominfo2026':'2.16.2.20.2.21.01.0000' };
-/* ===== konstanta ===== */ const TETAP = { pemda: 'PEMERINTAH KAB. MAMUJU', kodePemda: '76.02', bank: 'Bank SULSELBAR', noRekBUD: '0710010000027194', kuasaNama: 'FITRIANAH. B. ST', kuasaNip: '197410212007012015', tglSPD: '2 Januari 2027', tahun: '2027', bulan: 'Januari', sumberDana: '1.2.01.08 - Dana Alokasi Umum (DAU)' }; const SEQ = { 'PNSD':'000001', 'PPPK':'000002', 'BUPATI/WAKIL BUPATI':'000003' }; const DOCSEG = { 'SPD':'01.0', 'SPP':'02.0', 'SPM':'03.0', 'SP2D':'04.0' };
+/* ===== konstanta ===== */ const TETAP = { pemda: 'PEMERINTAH KAB. MAMUJU', kodePemda: '76.02', bank: 'Bank SULSELBAR', noRekBUD: '0710010000027194', kuasaNama: 'FITRIANAH. B. ST', kuasaNip: '197410212007012015', tglSPD: '4 Januari 2027', tahun: '2027', bulan: 'Januari', sumberDana: '1.2.01.08 - Dana Alokasi Umum (DAU)' }; const SEQ = { 'PNSD':'000001', 'PPPK':'000002', 'BUPATI/WAKIL BUPATI':'000003' }; const DOCSEG = { 'SPD':'01.0', 'SPP':'02.0', 'SPM':'03.0', 'SP2D':'04.0' };
 /* ===== util ===== */
 function fmt(n){ if(n==null||isNaN(n)) return '0'; return Math.round(n).toLocaleString('id-ID'); }
 function rp(n){ return 'Rp' + fmt(n) + ',00'; }
@@ -587,9 +587,9 @@ function pbShowForm(){
  const row = getRow(k, j);
  host.innerHTML = `
   <div class="form-grid">
-   <div><label class="f">Tanggal SPM</label><input class="f" id="pbTglSpm" type="date" min="2027-01-02"></div>
+   <div><label class="f">Tanggal SPM</label><input class="f" id="pbTglSpm" type="date" min="2027-01-04"></div>
    <div><label class="f">Nomor SP2D (otomatis)</label><input class="f" value="${esc(nomor('SP2D', k, j))}" readonly></div>
-   <div><label class="f">Tanggal SP2D</label><input class="f" id="pbTglSp2d" type="date" min="2027-01-02"></div>
+   <div><label class="f">Tanggal SP2D</label><input class="f" id="pbTglSp2d" type="date" min="2027-01-04"></div>
   </div>
   ${billingFields(row,'pb')}
   <div class="actions">
@@ -632,7 +632,7 @@ function adShowForm(){
  if(!k || !j){ host.innerHTML = ''; return; }
  host.innerHTML = opdFormHtml(k, j, 'ad') + `
   <div class="form-grid" style="margin-top:8px">
-   <div><label class="f">Tanggal SP2D</label><input class="f" id="adTglSP2D" type="date" min="2027-01-02"></div>
+   <div><label class="f">Tanggal SP2D</label><input class="f" id="adTglSP2D" type="date" min="2027-01-04"></div>
   </div>
   <div class="actions" style="margin-top:16px">
    <button class="btn primary" onclick="adPreviewSPP('${k}','${j}')">Preview SPP</button>
@@ -684,8 +684,8 @@ function opdFormHtml(kdskpd, jenis, prefix){
    <div><label class="f">Nama Bank</label> <input class="f" id="${prefix}Bank" value="Bank SULSELBAR"></div>
    <div><label class="f">Nomor Rekening Bank</label> <input class="f" id="${prefix}NoRek" placeholder="Nomor rekening bendahara"></div>
    <div class="full"><label class="f">Nama di Rekening Bank</label> <input class="f" id="${prefix}NamaRek" placeholder="Nama sesuai rekening"></div>
-   <div><label class="f">Tanggal SPP</label> <input class="f" id="${prefix}TglSPP" type="date" min="2027-01-02"></div>
-   <div><label class="f">Tanggal SPM</label> <input class="f" id="${prefix}TglSPM" type="date" min="2027-01-02"></div>
+   <div><label class="f">Tanggal SPP</label> <input class="f" id="${prefix}TglSPP" type="date" min="2027-01-04"></div>
+   <div><label class="f">Tanggal SPM</label> <input class="f" id="${prefix}TglSPM" type="date" min="2027-01-04"></div>
   </div>
   ${billingFields(row,prefix)}
   <div class="info" style="margin-top:12px">
@@ -1036,7 +1036,7 @@ function pbPreview(k, j){
   tglSP2D: (document.getElementById('pbTglSp2d')||{}).value || ''
  };
  if(!data.noSPM || !data.tglSPM || !data.tglSP2D){ toast('Lengkapi Tanggal SPM dan Tanggal SP2D.'); return; }
- if(data.tglSPM<'2027-01-02'||data.tglSP2D<data.tglSPM){toast('Tanggal SP2D harus sama atau setelah SPM, minimal 2 Januari 2027.');return;}
+ if(data.tglSPM<'2027-01-04'||data.tglSP2D<data.tglSPM){toast('Tanggal SP2D harus sama atau setelah SPM, minimal 4 Januari 2027.');return;}
  const html = renderSP2D(k, j, data);
  showPreview('Preview SP2D — ' + jenisLabel(j), html);
 }
@@ -1232,7 +1232,7 @@ function roleName(f){return f.Role==='KPA'?'Kuasa Pengguna Anggaran':'Pengguna A
 function validateFormDates(prefix,kind){
  const value=id=>(document.getElementById(prefix+id)||{}).value||'';
  const spp=value('TglSPP'),spm=value('TglSPM'),sp2d=value('TglSP2D');
- if(!spp||spp<'2027-01-02'){toast('Tanggal SPP minimal 2 Januari 2027.');return false;}
+ if(!spp||spp<'2027-01-04'){toast('Tanggal SPP minimal 4 Januari 2027.');return false;}
  if(kind!=='SPP'&&(!spm||spm<spp)){toast('Tanggal SPM harus sama atau setelah tanggal SPP.');return false;}
  if(kind==='SP2D'&&(!sp2d||sp2d<spm)){toast('Tanggal SP2D harus sama atau setelah tanggal SPM.');return false;}
  return true;
